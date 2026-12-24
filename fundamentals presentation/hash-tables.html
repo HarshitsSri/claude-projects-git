@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hash tables</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5e5e5e,#a6a6a6);--panel:light-dark(#fff,#191919);--soft:light-dark(#eef8f2,#101c16);--line:light-dark(#e2e2e2,#303030);--axis:light-dark(#c2c2c2,#474747);--brand:light-dark(#00764a,#075a3b);--link:light-dark(#00764a,#5fd39f);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--bad:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(16px,calc((100vw - 1160px)/2))}
+.alt{background:var(--soft)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:26px}
+p,ul,ol{max-width:70ch;margin:0 0 14px}li{margin-bottom:6px}
+a{color:var(--link)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:20px;overflow-x:auto;padding:0 max(16px,calc((100vw - 1160px)/2))}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:48px}nav a:hover{text-decoration:underline}nav a:first-child{font-weight:600}
+.hero{background:var(--brand);color:#fff}.hero p{font-size:18px}.hero .panel p{font-size:16.5px}.hero p.note{font-size:14px}
+.panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,24px);margin:18px 0}
+.hero .panel{border:0}.panel p:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;margin-bottom:16px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}label b{color:var(--ink);font-weight:600}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--axis);border-radius:8px;padding:9px 11px;min-height:44px;max-width:100%}
+textarea{width:100%}input[type=range]{padding:0;width:210px;accent-color:var(--s1)}input[type=checkbox]{min-height:22px;width:22px;accent-color:var(--s1)}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--axis);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button.go,button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+pre{background:light-dark(#14201a,#101010);color:#e8f3ed;border-radius:10px;padding:16px;font:14px/1.55 Consolas,Menlo,monospace;overflow-x:auto;margin:0 0 16px}
+code{font-family:Consolas,Menlo,monospace;font-size:.93em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.wide{min-width:680px}
+.note{font-size:14px;color:var(--mute)}
+.key{font:500 clamp(19px,2.2vw,24px)/1.4 "Space Grotesk",Inter,sans-serif;max-width:46ch;margin:20px 0}
+.row{display:grid;grid-template-columns:minmax(70px,150px) minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14.5px;min-height:30px}
+.row i{display:block;height:18px;background:var(--s1);border-radius:0 4px 4px 0;min-width:1px}.row i.off{background:var(--axis)}
+.row span:first-child{overflow-wrap:anywhere}.row span:last-child{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:8px}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.chart{position:relative}.tip{position:absolute;top:30px;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;border-radius:6px;padding:7px 10px;display:none;z-index:2;max-width:230px}
+details{font-size:14.5px;margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 40px;margin:16px 0}.stats b{display:block;font:600 28px/1.2 Inter,system-ui,sans-serif}.stats span{font-size:14px;color:var(--mute)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid var(--axis);margin:0 5px 6px 0;font-size:15px}
+.q{border-top:1px solid var(--line);padding:18px 0}.q p{font-weight:500}.q button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.q .ok{border:2px solid var(--good)}.q .no{border:2px solid var(--bad)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+</style>
+<style>.bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:14px 0}.bk>div{border:1px solid var(--line);border-radius:8px;padding:8px;min-height:66px}.bk>div.hit{border:2px solid var(--s1);padding:7px}.bk small{display:block;font-size:13px;color:var(--mute)}.bk .chip{margin:3px 4px 0 0;padding:1px 8px;overflow-wrap:anywhere}.bk .new{background:var(--s1);color:#fff;border-color:var(--s1)}.cols{display:flex;justify-content:space-between;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--axis)}.cols i{flex:1;max-width:24px;background:var(--s1);border-radius:4px 4px 0 0}</style></head><body>
+<nav><a href="index.html">All topics</a><a href="#idea">The idea</a><a href="#hash">Hash functions</a><a href="#collide">Collisions</a><a href="#resize">Resizing</a><a href="#use">When to use</a><a href="#quiz">Quiz</a></nav>
+<header class="band hero"><h1>A hash table calculates where to look</h1><p>Instead of searching for a key, turn the key into a slot number and go straight there. Add some names and watch where they land.</p>
+<div class="panel"><div class="ctl"><label>Key<input id="key" value="Zoya" maxlength="16"></label><button class="go" id="ins">Insert</button><button id="find">Search</button><button id="del">Delete</button><label>Collision method<select id="mode"><option value="c">Separate chaining</option><option value="p">Linear probing</option></select></label><button id="reset">Reset</button></div><p id="math" aria-live="polite"></p><div class="bk" id="bk"></div><div class="stats" id="st"></div></div></header>
+
+<section class="band" id="idea"><h2>Think of a coat check</h2><p>You hand over a coat and get a number. Later, the attendant goes straight to that hook without checking every coat. In a hash table, the key itself <em>produces</em> the number.</p>
+<div class="panel" id="flow"></div>
+<div class="scroll"><table><thead><tr><th>Operation</th><th>Average</th><th>Worst case</th></tr></thead><tbody><tr><td>Search</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Insert</td><td>O(1) amortised</td><td>O(n)</td></tr><tr><td>Delete</td><td>O(1)</td><td>O(n)</td></tr></tbody></table></div><p style="margin-top:16px">O(1) means the work doesn't grow with the number of items. It doesn't mean instant: hashing a key of length L still takes O(L). The worst case appears when many keys land in the same place.</p></section>
+
+<section class="band alt" id="hash"><h2>A good hash spreads keys evenly</h2><p>It must be <b>deterministic</b> (same key, same number), <b>fast</b>, and <b>well spread</b>, so similar keys land far apart. Here are 200 keys, <code>user0</code> to <code>user199</code>, placed into 32 buckets.</p>
+<div class="panel"><div class="ctl"><label>Hash function<select id="hf"><option value="0">Length of the text</option><option value="1" selected>Sum of character codes</option><option value="2">Multiply by 31 and add</option><option value="3">FNV-1a with final mixing</option></select></label></div><div class="cols" id="dist"></div><p class="note" style="margin-top:6px">Each column is one bucket, from 0 to 31. Hover for its count.</p><div class="stats" id="dst"></div></div></section>
+
+<section class="band" id="collide"><h2>Two keys can want the same slot</h2><p>This is a collision, and it happens sooner than you expect: with 365 slots, there is about a 50% chance of one after just 23 keys. There are two common ways to handle it.</p>
+<div class="two"><div><h3>Separate chaining</h3><p>Each slot holds a small list. Colliding keys share the list. It's simple, deletes are easy, and it copes with a full table. The cost is extra pointers and jumps around memory.</p></div><div><h3>Open addressing</h3><p>All keys live in the array itself. If a slot is taken, try another. <b>Linear probing</b> tries the next one, which is kind to the CPU cache but forms clusters. Deleting needs a marker called a <b>tombstone</b>, or later searches would stop too early.</p></div></div>
+<h3>Load factor decides the speed</h3><p><b>Load factor α = items ÷ slots.</b> Watch linear probing climb sharply as the table fills.</p><div class="panel"><div id="load"></div><p class="note">Expected key checks or slot probes to discover that a key is <em>missing</em>, assuming a well-spread hash. Linear probing: ½(1 + 1/(1−α)²), Knuth's classic result. Chaining: α.</p></div></section>
+
+<section class="band alt" id="resize"><h2>Growing is expensive, but rare</h2><p>When the load factor passes a limit, the table allocates a bigger array, often double the size, and places every key again. Keys move because the slot depends on the array size.</p><div class="panel"><div id="amort"></div><p class="note">Units of work per insert, starting with 8 slots and doubling when load would exceed 0.75. Spikes are resizes.</p></div><p>Spikes get twice as tall but half as frequent, so the average stays bounded. That is what <b>amortised O(1)</b> means. If you know you'll store a million items, set the capacity up front and skip the copying. Systems that can't tolerate a pause, such as Redis, move keys gradually.</p></section>
+
+<section class="band" id="use"><h2>Reach for it, or don't</h2><div class="two"><div><h3>Great for</h3><ul><li>Lookup by ID, caches and memoisation</li><li>Counting: word frequency, votes</li><li>Grouping: anagrams by sorted letters</li><li>Joining two datasets on a key</li><li>“Have I seen this before?”: see <a href="hashset.html">HashSet</a></li></ul></div><div><h3>Choose something else for</h3><ul><li>Sorted order, ranges or nearest value: balanced tree or B-tree</li><li>Prefix search: trie</li><li>Small whole-number keys: plain array</li><li>A handful of items: a list can be just as fast</li></ul></div></div></section>
+<section class="band alt" id="quiz"><h2>Check your understanding</h2><div id="qz"></div></section>
+<script>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=v=>{const a=Math.abs(v);for(const [n,u] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=n)return +(v/n).toPrecision(3)+u;return String(+v.toPrecision(3))};
+const range=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const on=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()};
+function step(max,n=5){const r=(max||1)/n,p=10**Math.floor(Math.log10(r));return [1,2,5,10].map(k=>k*p).find(k=>k>=r*.999)}
+// Horizontal bars: rows = [label, value, muted?]
+function bars(el,rows,fmt=short,max){
+  max=max||Math.max(...rows.map(r=>r[1]))||1;
+  el.innerHTML=rows.map(r=>`<div class="row" title="${esc(r[0])}: ${esc(fmt(r[1]))}"><span>${esc(r[0])}</span><div><i class="${r[2]?'off':''}" style="width:${Math.min(100,r[1]/max*100)}%"></i></div><span>${esc(fmt(r[1]))}</span></div>`).join('');
+}
+// Line chart with crosshair, keyboard access and a table view
+const lineObs=new ResizeObserver(es=>es.forEach(e=>drawLine(e.target)));
+function line(el,o){
+  el._o=o;
+  if(!el._r){el._r=1;el.classList.add('chart');el.innerHTML='<div class="leg"></div><svg height="300" tabindex="0" role="img"></svg><div class="tip"></div><details><summary>View as table</summary><div class="scroll"></div></details>';
+    const s=el.querySelector('svg');
+    s.addEventListener('pointermove',e=>{const g=el._g,x=e.clientX-s.getBoundingClientRect().left;let b=0;el._o.xs.forEach((v,i)=>{if(Math.abs(g.X(v)-x)<Math.abs(g.X(el._o.xs[b])-x))b=i});hover(el,b)});
+    s.addEventListener('pointerleave',()=>hover(el,-1));s.addEventListener('blur',()=>hover(el,-1));
+    s.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();hover(el,Math.max(0,Math.min(el._o.xs.length-1,(el._i??-1)+d)))}});
+    lineObs.observe(el)}
+  drawLine(el);
+}
+const col=i=>`var(--s${i+1})`;
+function drawLine(el){
+  const o=el._o,s=el.querySelector('svg'),W=s.clientWidth||600,H=300,L=52,R=14,T=22,B=44,fx=o.fx||short,fy=o.fy||short;
+  const all=o.series.flatMap(q=>q.ys).filter(v=>v!=null),x0=o.xs[0],x1=o.xs.at(-1);
+  const lx=v=>o.logx?Math.log10(v):v,X=v=>L+(lx(v)-lx(x0))/(lx(x1)-lx(x0))*(W-L-R);
+  let y0=0,y1,yt=[];
+  if(o.logy){y0=Math.floor(Math.log10(Math.min(...all)));y1=Math.ceil(Math.log10(Math.max(...all)));for(let i=y0;i<=y1;i++)yt.push(10**i)}
+  else{y0=o.ymin||0;const m=o.ymax||Math.max(...all),st=step(m-y0);y1=y0+Math.ceil((m-y0)/st-1e-9)*st;for(let i=0;y0+i*st<=y1+st*1e-6;i++)yt.push(+(y0+i*st).toFixed(8))}
+  const Y=v=>H-B-((o.logy?Math.log10(v):Math.min(v,y1))-y0)/(y1-y0)*(H-B-T);
+  let xt=[];if(o.logx){for(let i=Math.ceil(lx(x0)-1e-9);i<=lx(x1)+1e-9;i++)xt.push(10**i)}else{const st=step(x1-x0,W<480?4:7);for(let v=Math.ceil(x0/st)*st;v<=x1+1e-9;v+=st)xt.push(+v.toFixed(8))}
+  el._g={X,Y,W,H,T,B};
+  s.setAttribute('aria-label',`${o.y} by ${o.x}. Use left and right arrow keys to read values.`);
+  s.innerHTML=yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${esc(fy(v))}</text>`).join('')
+   +xt.map(v=>`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${esc(fx(v))}</text>`).join('')
+   +`<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle">${esc(o.x)}</text><text x="0" y="9">${esc(o.y)}</text>`
+   +o.series.map((q,i)=>`<path fill="none" stroke="${col(i)}" stroke-width="2" stroke-linejoin="round" d="${q.ys.map((v,j)=>(j?'L':'M')+X(o.xs[j]).toFixed(1)+' '+Y(v).toFixed(1)).join('')}"/>`).join('')+'<g></g>';
+  el.querySelector('.leg').innerHTML=o.series.length>1?o.series.map((q,i)=>`<span><i style="background:${col(i)}"></i>${esc(q.n)}</span>`).join(''):'';
+  const k=Math.max(1,Math.ceil(o.xs.length/12));
+  el.querySelector('details .scroll').innerHTML=`<table><thead><tr><th>${esc(o.x)}</th>${o.series.map(q=>`<th>${esc(q.n)}</th>`).join('')}</tr></thead><tbody>${o.xs.map((x,i)=>i%k&&i<o.xs.length-1?'':`<tr><td>${esc(fx(x))}</td>${o.series.map(q=>`<td>${esc(fy(q.ys[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function hover(el,i){
+  const o=el._o,g=el._g,t=el.querySelector('.tip'),m=el.querySelector('svg g');el._i=i;
+  if(i<0){t.style.display='none';m.innerHTML='';return}
+  const x=g.X(o.xs[i]),fx=o.fx||short,fy=o.fy||short;
+  m.innerHTML=`<line x1="${x}" x2="${x}" y1="${g.T}" y2="${g.H-g.B}" stroke="var(--axis)"/>`+o.series.map((q,j)=>`<circle cx="${x}" cy="${g.Y(q.ys[i])}" r="5" fill="${col(j)}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+  t.innerHTML=`${esc(o.x)}: ${esc(fx(o.xs[i]))}<br>`+o.series.map(q=>`${esc(q.n)}: <b>${esc(fy(q.ys[i]))}</b>`).join('<br>');
+  t.style.display='block';t.style.left=x>g.W/2?Math.max(0,x-t.offsetWidth-12)+'px':x+12+'px';
+}
+// Clickable stages: list = [title, html]
+function steps(el,list){
+  el.innerHTML='<div class="steps"></div><div aria-live="polite"></div>';
+  const show=n=>{el.firstChild.innerHTML=list.map((s,i)=>`<button aria-pressed="${i===n}">${s[0]}</button>`).join('');el.lastChild.innerHTML=list[n][1];[...el.firstChild.children].forEach((b,i)=>b.onclick=()=>{show(i);el.firstChild.children[i].focus()})};
+  show(0);
+}
+// Quiz: list = [question, [answers], correctIndex, explanation]
+function quiz(el,list){
+  el.innerHTML=list.map(q=>`<div class="q"><p>${q[0]}</p>${q[1].map(a=>`<button>${a}</button>`).join('')}<div aria-live="polite"></div></div>`).join('');
+  [...el.children].forEach((d,i)=>{const b=[...d.querySelectorAll('button')];b.forEach((x,j)=>x.onclick=()=>{b.forEach(z=>z.classList.remove('no'));if(j===list[i][2])x.classList.add('ok');else x.classList.add('no');d.lastChild.textContent=(j===list[i][2]?'✓ Correct. ':'✗ Not quite. ')+(j===list[i][2]?list[i][3]:'Try another answer.')})});
+}
+
+const poly=s=>{let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))>>>0;return h};
+const TOMB={};let m,slots,size,used,mode='c';
+const alloc=n=>{m=n;size=used=0;slots=Array.from({length:n},()=>mode==='c'?[]:null)};
+// returns {i:slot, at:position or -1, seen:slots or keys checked, free:first reusable slot}
+const locate=k=>{const h=poly(k)%m;if(mode==='c'){const at=slots[h].indexOf(k);return{i:h,at,seen:at<0?slots[h].length:at+1}}
+ let free=-1;for(let n=0;n<m;n++){const i=(h+n)%m,v=slots[i];if(v===null)return{i,at:-1,seen:n+1,free:free<0?i:free};if(v===TOMB){if(free<0)free=i}else if(v===k)return{i,at:i,seen:n+1}}return{i:h,at:-1,seen:m,free}};
+const all=()=>mode==='c'?slots.flat():slots.filter(v=>v&&v!==TOMB);
+const put=k=>{let r=locate(k),grew=false;if(r.at>=0)return{...r,dup:1};
+ if((used+1)/m>.75){const a=all();alloc(a.length+1>m*.375?m*2:m);a.forEach(place);grew=true}
+ return{...place(k),seen:r.seen,grew}};
+const place=k=>{const r=locate(k);if(mode==='c'){slots[r.i].push(k);used++}else{if(slots[r.free]===null)used++;slots[r.free]=k;r.i=r.free}size++;return r};
+const show=(k,msg,i)=>{$('#math').innerHTML=msg;$('#bk').innerHTML=slots.map((b,j)=>`<div class="${j===i?'hit':''}"><small>Slot ${j}</small>${(mode==='c'?b:b?[b]:[]).map(x=>x===TOMB?'<span class="note">tombstone</span>':`<span class="chip ${x===k?'new':''}">${esc(x)}</span>`).join('')}</div>`).join('');
+ $('#st').innerHTML=`<div><b>${size}</b><span>items</span></div><div><b>${m}</b><span>slots</span></div><div><b>${(size/m).toFixed(2)}</b><span>load factor; grows past 0.75</span></div>`};
+const seed=()=>{alloc(8);['Asha','Ravi','Meera','Kabir'].forEach(put);show('','Four names are stored. Try inserting “Zoya”.',-1)};seed();
+const calc=k=>`hash("${esc(k)}") = ${poly(k).toLocaleString('en')}, and ${poly(k)} mod ${m} = <b>slot ${poly(k)%m}</b>. `;
+const unit=n=>n+(mode==='c'?' key comparison':' slot check')+(n===1?'':'s');
+const act=f=>()=>{const k=$('#key').value.trim();if(!k){$('#math').textContent='Type a key first.';return}f(k)};
+$('#ins').onclick=act(k=>{if(m>=64&&(used+1)/m>.75&&locate(k).at<0){$('#math').textContent='This demo stops at 64 slots. Press Reset to start again.';return}const r=put(k);show(k,(r.grew?`<b>The table was rebuilt with ${m} slots and every key was placed again.</b> `:'')+calc(k)+(r.dup?'That key is already here, so nothing was added.':mode==='p'&&r.i!==poly(k)%m?`That slot was taken, so it went to slot ${r.i}.`:mode==='c'&&slots[r.i].length>1?'Collision! It joins the chain.':'Stored.'),r.i)});
+$('#find').onclick=act(k=>{const r=locate(k);show(k,calc(k)+(r.at<0?'Not found':'Found')+` after ${unit(r.seen)}.`,r.i)});
+$('#del').onclick=act(k=>{const r=locate(k);if(r.at>=0){if(mode==='c'){slots[r.i].splice(r.at,1);used--}else slots[r.i]=TOMB;size--}show('',calc(k)+(r.at<0?'Nothing to delete.':mode==='p'?'Deleted, leaving a tombstone so later searches keep going.':'Deleted from the chain.'),r.i)});
+$('#mode').onchange=e=>{const a=all();mode=e.target.value;alloc(m);a.forEach(place);show('',mode==='c'?'Colliding keys now share a slot.':'Each slot now holds one key. Colliding keys move along to the next free slot.',-1)};$('#reset').onclick=seed;
+steps($('#flow'),[
+['Key','<p>Start with something you want to look up by, such as <code>"Ravi"</code>.</p>'],
+['Hash','<p>A hash function turns it into a large whole number. The same key always gives the same number while the program runs.</p>'],
+['Slot','<p>Squeeze that number into the array’s range: <code>index = hash % slots</code>.</p>'],
+['Compare','<p>Different keys can reach the same slot, so check that the stored key really <b>equals</b> yours. That’s why tables store the key along with the value.</p>'],
+['Value','<p>Match? Return the value. No match and nowhere left to check? The key isn’t in the table.</p>']]);
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
+const HF=[s=>s.length,s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0),poly,fnv];
+on('hf',()=>{const c=Array(32).fill(0);for(let i=0;i<200;i++)c[HF[+$('#hf').value]('user'+i)%32]++;const M=Math.max(...c);$('#dist').innerHTML=c.map((v,i)=>`<i title="Bucket ${i}: ${v} keys" style="height:${v/M*100}%"></i>`).join('');$('#dst').innerHTML=`<div><b>${M}</b><span>keys in the fullest bucket (6.25 would be perfectly even)</span></div><div><b>${c.filter(v=>!v).length}</b><span>empty buckets of 32</span></div>`});
+const a=range(.05,.9,86);line($('#load'),{xs:a,series:[{n:'Linear probing',ys:a.map(v=>.5*(1+1/(1-v)**2))},{n:'Separate chaining',ys:a}],x:'Load factor',y:'Checks for a missing key',fx:v=>v.toFixed(2),fy:v=>String(+v.toFixed(v<10?1:0))});
+{let c=8,t=0;const x=range(1,100,100),w=[],av=[];x.forEach(n=>{let k=1;if(n/c>.75){k+=n-1;c*=2}t+=k;w.push(k);av.push(t/n)});line($('#amort'),{xs:x,series:[{n:'This insert',ys:w},{n:'Running average',ys:av}],x:'Insert number',y:'Units of work',fx:v=>String(Math.round(v)),fy:v=>String(+v.toFixed(1))})}
+quiz($('#qz'),[
+['Two different keys have the same hash. What should happen?',['The second replaces the first','Both are kept, and equality tells them apart','The table raises an error'],1,'The hash finds the slot; comparing keys finds the entry.'],
+['Why must keys move when the table grows?',['The slot depends on the number of slots','The hash function changes each time','To sort them'],0,'hash % 8 and hash % 16 can give different answers.'],
+['In open addressing, why not simply empty a deleted slot?',['It wastes memory','A search could stop there and miss keys placed further on','It changes the hash'],1,'A tombstone means “keep looking”.'],
+['You need all orders between two dates. Best choice?',['Hash table','Sorted structure such as a B-tree','A larger hash table'],1,'Hashing scatters neighbouring keys, so it can’t scan a range.']]);
+}</script></body></html>

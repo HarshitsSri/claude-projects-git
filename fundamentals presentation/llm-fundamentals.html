@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM fundamentals</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5e5e5e,#a6a6a6);--panel:light-dark(#fff,#191919);--soft:light-dark(#eef8f2,#101c16);--line:light-dark(#e2e2e2,#303030);--axis:light-dark(#c2c2c2,#474747);--brand:light-dark(#00764a,#075a3b);--link:light-dark(#00764a,#5fd39f);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--good:#0aac23;--bad:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(16px,calc((100vw - 1160px)/2))}
+.alt{background:var(--soft)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:26px}
+p,ul,ol{max-width:70ch;margin:0 0 14px}li{margin-bottom:6px}
+a{color:var(--link)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:20px;overflow-x:auto;padding:0 max(16px,calc((100vw - 1160px)/2))}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:48px}nav a:hover{text-decoration:underline}nav a:first-child{font-weight:600}
+.hero{background:var(--brand);color:#fff}.hero p{font-size:18px}.hero .panel p{font-size:16.5px}.hero p.note{font-size:14px}
+.panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2vw,24px);margin:18px 0}
+.hero .panel{border:0}.panel p:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;margin-bottom:16px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}label b{color:var(--ink);font-weight:600}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--axis);border-radius:8px;padding:9px 11px;min-height:44px;max-width:100%}
+textarea{width:100%}input[type=range]{padding:0;width:210px;accent-color:var(--s1)}input[type=checkbox]{min-height:22px;width:22px;accent-color:var(--s1)}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--axis);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button.go,button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+pre{background:light-dark(#14201a,#101010);color:#e8f3ed;border-radius:10px;padding:16px;font:14px/1.55 Consolas,Menlo,monospace;overflow-x:auto;margin:0 0 16px}
+code{font-family:Consolas,Menlo,monospace;font-size:.93em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.wide{min-width:680px}
+.note{font-size:14px;color:var(--mute)}
+.key{font:500 clamp(19px,2.2vw,24px)/1.4 "Space Grotesk",Inter,sans-serif;max-width:46ch;margin:20px 0}
+.row{display:grid;grid-template-columns:minmax(70px,150px) minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14.5px;min-height:30px}
+.row i{display:block;height:18px;background:var(--s1);border-radius:0 4px 4px 0;min-width:1px}.row i.off{background:var(--axis)}
+.row span:first-child{overflow-wrap:anywhere}.row span:last-child{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:8px}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.chart{position:relative}.tip{position:absolute;top:30px;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;border-radius:6px;padding:7px 10px;display:none;z-index:2;max-width:230px}
+details{font-size:14.5px;margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 40px;margin:16px 0}.stats b{display:block;font:600 28px/1.2 Inter,system-ui,sans-serif}.stats span{font-size:14px;color:var(--mute)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid var(--axis);margin:0 5px 6px 0;font-size:15px}
+.q{border-top:1px solid var(--line);padding:18px 0}.q p{font-weight:500}.q button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.q .ok{border:2px solid var(--good)}.q .no{border:2px solid var(--bad)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+</style></head><body>
+<nav><a href="index.html">All topics</a><a href="#loop">The loop</a><a href="#tokens">Tokens</a><a href="#embed">Embeddings</a><a href="#attention">Attention</a><a href="#block">Block and size</a><a href="#training">Training</a><a href="#inference">Inference</a><a href="#apps">Building</a><a href="#limits">Limits</a><a href="#quiz">Quiz</a></nav>
+<header class="band hero"><h1>A language model picks one token at a time</h1>
+<p>Everything a chatbot writes comes from one repeated question: given the text so far, how likely is each possible next token? Change the settings below and watch the choice shift.</p>
+<div class="panel"><p style="font-size:20px">The weather today is <b id="picked">…</b></p>
+<div class="ctl"><label><span>Temperature <b id="tv"></b></span><input type="range" id="temp" min="0" max="2" step="0.05" value="1"></label><label><span>Top-k <b id="kv"></b></span><input type="range" id="topk" min="1" max="8" value="8"></label><label><span>Top-p <b id="pv"></b></span><input type="range" id="topp" min="0.1" max="1" step="0.05" value="1"></label><button class="go" id="samp">Sample a token</button><button id="samp100">Sample 100</button></div>
+<div id="probs"></div><p class="note" id="tally" aria-live="polite"></p><p class="note">Example scores made up for teaching. A real model scores its whole vocabulary, often 50,000 to 200,000+ tokens. Grey bars have been cut off by top-k or top-p.</p></div></header>
+
+<section class="band"><h2>What those three controls do</h2>
+<p>The model outputs a raw score, called a <b>logit</b>, for every token. <b>Softmax</b> turns the logits into probabilities that add up to 1:</p>
+<pre>p(token) = exp(logit / T) / sum over all tokens of exp(logit / T)</pre>
+<ul><li><b>Temperature (T)</b> stretches or flattens the gaps. Near 0, the top token nearly always wins (greedy decoding). Above 1, unlikely tokens get more chances.</li><li><b>Top-k</b> keeps only the k most likely tokens.</li><li><b>Top-p</b> (nucleus sampling) keeps the smallest set whose probabilities add up to at least p. It adapts: a confident model keeps few tokens, an unsure one keeps many.</li></ul>
+<p>Low temperature makes output more <em>consistent</em>, not more <em>true</em>. If the model's favourite answer is wrong, T = 0 gives you that wrong answer every time.</p></section>
+
+<section class="band alt" id="loop"><h2>From your prompt to the next word</h2><p>Click through one trip around the loop. The model repeats it for every token it writes.</p><div class="panel" id="pipe"></div>
+<p class="key">The model has no separate database of facts to look up. What it knows is spread across billions of learned numbers called weights.</p></section>
+
+<section class="band" id="tokens"><h2>Models read tokens, not words</h2>
+<p>A token is a chunk of text with an ID number. Many models build their vocabulary with <b>byte-pair encoding (BPE)</b>: start with small units, find the pair that appears together most often, merge it, and repeat. This is a real BPE trainer running on your text.</p>
+<div class="panel"><label for="bpe">Training text</label><textarea id="bpe" rows="2" maxlength="600">low low low lower lower lowest newer newer newest widest widest slowest</textarea>
+<div class="ctl" style="margin-top:14px"><label><span>Merges learned <b id="mv"></b></span><input type="range" id="merges" min="0" max="25" value="6"></label></div><div id="bout"></div><p id="blog" class="note"></p></div>
+<div class="two"><div><h3>Why this matters in practice</h3><ul><li><b>Cost and limits</b> are counted in tokens. In English, one token is about 4 characters, or ¾ of a word.</li><li><b>Spelling and letter counting</b> are hard because the model sees token IDs, not letters.</li><li><b>Arithmetic</b> suffers when long numbers split into uneven chunks.</li></ul></div>
+<div><h3>Languages are not equal</h3><p>Text that was rare in the tokenizer's training data gets split into more pieces. The same sentence in Hindi or Tamil can take noticeably more tokens than in English, so it costs more and fills the context sooner. Code, JSON and unusual names can also be token-heavy.</p></div></div></section>
+
+<section class="band alt" id="embed"><h2>Meaning becomes direction</h2>
+<p>Each token ID selects a row from a big learned table. That row, an <b>embedding</b>, is a list of hundreds or thousands of numbers. Tokens used in similar ways end up pointing in similar directions. We compare directions with <b>cosine similarity</b>:</p>
+<pre>cos(a, b) = (a · b) / (|a| × |b|)      1 = same direction, 0 = unrelated</pre>
+<div class="panel"><div class="ctl"><label>Compare every word with<select id="word"></select></label></div><div id="cos"></div><p class="note">Toy vectors with four hand-written dimensions: royalty, person, food, animal. Real dimensions are learned and rarely have a neat name.</p></div>
+<h3>Position has to be added</h3><p>Attention alone treats its input like a bag: it doesn't know which token came first. Early transformers added a position vector to each embedding. Many current models use <b>rotary embeddings (RoPE)</b>, which rotate the query and key vectors by an angle that depends on position, so their dot product reflects <em>relative</em> distance.</p>
+<h3>Static at first, contextual later</h3><p>The starting vector for “bank” is identical in “river bank” and “bank loan”. The layers that follow mix in the surrounding words until the two vectors differ. That mixing is attention.</p></section>
+
+<section class="band" id="attention"><h2>Attention lets each token pull in what it needs</h2>
+<p>What does “it” refer to? Pick a token to see where it looks. Then change the last word, and turn the causal mask off.</p>
+<div class="panel"><div class="ctl"><label>Sentence ends with<select id="last"><option>tired</option><option>wide</option></select></label><label class="chk"><input type="checkbox" id="mask" checked>Causal mask (no looking ahead)</label></div><div id="toks"></div><p id="attmsg" aria-live="polite"></p><div class="two"><div><h3 style="margin-top:0">Strongest links</h3><div id="attb"></div></div><div><h3 style="margin-top:0">All tokens at once</h3><div class="scroll"><div id="heat"></div></div><p class="note">Row = token looking. Column = token being looked at. Darker = more weight.</p></div></div><p class="note">Hand-written scores passed through a real softmax. Real attention patterns are messier, and a high weight isn't a full explanation of the model's behaviour.</p></div>
+<h3>Query, key, value</h3><p>Every token produces three vectors, using three learned matrices:</p>
+<ul><li><b>Query (Q):</b> what am I looking for?</li><li><b>Key (K):</b> what do I offer?</li><li><b>Value (V):</b> what information do I hand over if chosen?</li></ul>
+<pre>Attention(Q, K, V) = softmax( Q·Kᵀ / √d_k  +  mask ) · V</pre>
+<ol><li><b>Q·Kᵀ</b> scores how well each query matches each key.</li><li><b>Divide by √d_k.</b> Dot products grow with vector length. Without scaling, softmax saturates and gradients become tiny.</li><li><b>Mask.</b> Future positions get −∞, so softmax gives them zero weight. Otherwise the model could cheat in training by reading the answer.</li><li><b>Softmax</b> makes each row add up to 1.</li><li><b>Multiply by V</b> to get a weighted blend of information.</li></ol>
+<pre>import numpy as np
+
+def attention(x, Wq, Wk, Wv):               # x: (tokens, d_model)
+    Q, K, V = x @ Wq, x @ Wk, x @ Wv        # each: (tokens, d_k)
+    scores = Q @ K.T / np.sqrt(K.shape[-1]) # (tokens, tokens)
+    future = np.triu(np.ones_like(scores), k=1).astype(bool)
+    scores[future] = -np.inf                # hide the future
+    w = np.exp(scores - scores.max(-1, keepdims=True))
+    w /= w.sum(-1, keepdims=True)           # softmax, row by row
+    return w @ V                            # (tokens, d_k)</pre>
+<div class="two"><div><h3>Many heads</h3><p>One attention pattern isn't enough. A layer runs several <b>heads</b> in parallel, each in a smaller space, then joins the results. Some heads learn recognisable jobs, such as looking at the previous token or copying a pattern seen earlier.</p></div><div><h3>The quadratic cost</h3><p>Every token compares with every earlier one, so doubling the text roughly quadruples attention work. FlashAttention makes this faster and lighter on memory without changing the result. Sliding-window attention lowers the cost by limiting how far tokens look.</p></div></div></section>
+
+<section class="band alt" id="block"><h2>Stack the same block many times</h2><div class="panel" id="blk"></div>
+<h3>Size a model yourself</h3><p>For a classic GPT-style design, the parameter count is about <code>vocab × d + layers × 12 × d²</code>: 4d² for attention and 8d² for the feed-forward network in each block.</p>
+<div class="panel"><div class="ctl"><label>Start from<select id="preset"><option value="50257,768,12">GPT-2 small</option><option value="50257,1600,48">GPT-2 XL</option><option value="50257,12288,96">GPT-3 175B</option></select></label><label><span>Width d <b id="dv"></b></span><input type="range" id="dm" min="256" max="16384" step="64"></label><label><span>Layers <b id="lv"></b></span><input type="range" id="ly" min="2" max="128"></label><label><span>Context tokens <b id="cv"></b></span><input type="range" id="cx" min="9" max="17" value="10"></label></div>
+<div class="stats" id="mstat"></div><div class="two"><div><h3 style="margin-top:0">Where the parameters are</h3><div id="pbar"></div></div><div><h3 style="margin-top:0">Memory just to hold the weights</h3><div id="mbar"></div></div></div><p class="note">Estimate only: it skips biases, norms and position tables, and assumes a shared input/output embedding. Models with gated feed-forward layers, grouped attention or experts need a different formula.</p></div>
+<div class="two"><div><h3>Quantization</h3><p>Storing weights in 8 or 4 bits instead of 16 shrinks the model 2 to 4 times, usually with a small quality loss that grows as you go lower. It's the main reason sizeable models can run on a laptop.</p></div><div><h3>Mixture of experts</h3><p>An MoE model has many feed-forward “experts” and a router that sends each token to only a few. Total parameters are large, while compute per token stays modest. All the experts still need to fit in memory.</p></div></div></section>
+
+<section class="band" id="training"><h2>Training is guessing, checking and nudging</h2>
+<p>Hide the next token, ask the model to predict it, then measure how surprised it was by the truth. That surprise is the <b>cross-entropy loss</b>: <code>loss = −ln(probability given to the correct token)</code>. Backpropagation works out how each weight affected the loss, and an optimizer such as AdamW nudges the weights. Repeat over trillions of tokens.</p>
+<div class="panel"><h3 style="margin-top:0">Confident and wrong is punished hardest</h3><div id="loss"></div><p class="note">Average loss is often reported as perplexity, exp(loss). A perplexity of 10 means the model is about as unsure as if it were choosing evenly among 10 tokens.</p></div>
+<h3>From raw model to assistant</h3><div class="panel" id="stages"></div>
+<h3>Scaling laws: bigger needs more data too</h3><p>The 2022 Chinchilla paper fitted loss as a function of parameters N and training tokens D. The chart plots its published formula: <code>L = 1.69 + 406.4/N^0.34 + 410.5/D^0.28</code>.</p>
+<div class="panel"><div id="scale"></div><p class="note">Each line flattens: with fixed data, adding parameters stops helping. The constants fit that paper's data and setup, so read the shape, not exact values for today's models.</p></div>
+<div class="stats"><div><b>≈ 6 × N × D</b><span>floating-point operations to train a dense model</span></div><div><b>≈ 20 tokens</b><span>per parameter: Chinchilla's compute-optimal ratio</span></div><div><b>≈ 3 × 10²³</b><span>operations for GPT-3 (175B × 300B tokens × 6)</span></div></div>
+<p>Many later models train on far more than 20 tokens per parameter. That “wastes” training compute, but gives a smaller model that is cheaper every time someone uses it.</p></section>
+
+<section class="band alt" id="inference"><h2>Generating text is a memory problem</h2>
+<p>Serving has two phases. <b>Prefill</b> reads the whole prompt in parallel and determines the time to first token. <b>Decode</b> writes one token per step and determines how fast text streams. Decode is usually limited by how fast weights can be read from memory, not by arithmetic.</p>
+<div class="panel"><h3 style="margin-top:0">Why every server uses a KV cache</h3><div class="ctl"><label><span>Prompt length <b id="plv"></b></span><input type="range" id="pl" min="100" max="4000" step="100" value="1000"></label></div><div id="kvc"></div><p class="note">Counts token positions passed through the model. Keys and values of past tokens never change, so caching them avoids redoing the whole text at each step.</p></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Technique</th><th>What it does</th><th>The trade-off</th></tr></thead><tbody>
+<tr><td>KV cache</td><td>Stores past keys and values</td><td>Memory grows with context length and number of users</td></tr>
+<tr><td>Grouped-query attention</td><td>Several query heads share one key/value head</td><td>Much smaller cache, slight quality risk</td></tr>
+<tr><td>Continuous batching</td><td>Adds and removes requests at every step</td><td>Higher throughput, but each user may stream slower</td></tr>
+<tr><td>Speculative decoding</td><td>A small model drafts tokens and the large one checks them together</td><td>Faster when drafts are accepted. Done exactly, the output distribution is unchanged</td></tr>
+<tr><td>Prompt caching</td><td>Reuses prefill for a repeated prefix</td><td>Needs an identical beginning, so put stable text first</td></tr></tbody></table></div></section>
+
+<section class="band" id="apps"><h2>Building something useful with one</h2>
+<p>The <b>context window</b> is the model's working memory: instructions, chat history, documents, tool results and the reply share it. Between API calls, the model remembers nothing unless the application sends it again.</p>
+<div class="scroll"><table class="wide"><thead><tr><th>Approach</th><th>Reach for it when</th><th>Watch out for</th></tr></thead><tbody>
+<tr><td><b>Prompting</b></td><td>Always first. Give the goal, context, examples and output format</td><td>Vague instructions; no test set to prove a change helped</td></tr>
+<tr><td><b>RAG</b> (retrieval)</td><td>Answers depend on private, changing or citable facts</td><td>If retrieval misses the right passage, the model can't use it</td></tr>
+<tr><td><b>Tools and agents</b></td><td>It must calculate, search or act. The model requests a call, your code runs it, the result goes back in</td><td>Errors compound over many steps; limit permissions</td></tr>
+<tr><td><b>Fine-tuning</b> (often LoRA)</td><td>You need a consistent style, format or narrow skill, at volume</td><td>A poor way to add facts that change; needs clean examples and upkeep</td></tr></tbody></table></div>
+<h3>How RAG works</h3><div class="panel" id="rag"></div>
+<h3>Reasoning models</h3><p>Some models are trained, often with reinforcement learning on checkable tasks, to write intermediate reasoning before answering. More tokens means more computation spent on the problem. This helps with maths, code and planning, but adds latency and cost. The written reasoning may not fully reflect how the answer was actually produced.</p></section>
+
+<section class="band alt" id="limits"><h2>Know how it fails</h2><div class="scroll"><table class="wide"><thead><tr><th>Failure</th><th>Why it happens</th><th>What helps</th></tr></thead><tbody>
+<tr><td><b>Hallucination</b></td><td>Training rewards plausible text, and guessing often scores better than “I don't know”</td><td>Provide sources, ask for citations and check them, allow “not sure”</td></tr>
+<tr><td><b>Stale knowledge</b></td><td>Weights stop changing at the training cutoff</td><td>Search or retrieval</td></tr>
+<tr><td><b>Lost in the middle</b></td><td>Studies found some models use information in the middle of a long context less reliably</td><td>Send less, put key material near the start or end, test at real lengths</td></tr>
+<tr><td><b>Prompt injection</b></td><td>Instructions and data arrive as the same kind of text, so a web page can carry commands</td><td>Least privilege, human approval for risky actions, treat outside text as untrusted</td></tr>
+<tr><td><b>Sycophancy and bias</b></td><td>Learned from data and from human preference ratings</td><td>Neutral questions, varied test cases, human review</td></tr>
+<tr><td><b>Varying answers</b></td><td>Sampling, plus small numeric differences between batches</td><td>Test over many runs; validate output against a schema</td></tr></tbody></table></div>
+<h3>Measure, don't guess</h3><p>Public benchmarks can leak into training data and may not resemble your task. Build your own set of 50 to 200 real examples with known good answers. Use exact checks where you can, and human or model graders where you can't. Re-run it whenever the prompt or model changes.</p></section>
+
+<section class="band" id="quiz"><h2>Check your understanding</h2><div id="qz"></div></section>
+<section class="band alt"><h2>Go to the source</h2><ul>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> (2017): the transformer</li><li><a href="https://arxiv.org/abs/1508.07909">Neural Machine Translation of Rare Words with Subword Units</a>: BPE for language models</li><li><a href="https://arxiv.org/abs/2104.09864">RoFormer</a>: rotary position embeddings</li><li><a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>: GPT-3</li><li><a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>: Chinchilla</li><li><a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a>: RLHF</li><li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a>: long-context behaviour</li></ul></section>
+<script>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=v=>{const a=Math.abs(v);for(const [n,u] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=n)return +(v/n).toPrecision(3)+u;return String(+v.toPrecision(3))};
+const range=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const on=(ids,f)=>{ids.split(' ').forEach(i=>$('#'+i).addEventListener('input',f));f()};
+function step(max,n=5){const r=(max||1)/n,p=10**Math.floor(Math.log10(r));return [1,2,5,10].map(k=>k*p).find(k=>k>=r*.999)}
+// Horizontal bars: rows = [label, value, muted?]
+function bars(el,rows,fmt=short,max){
+  max=max||Math.max(...rows.map(r=>r[1]))||1;
+  el.innerHTML=rows.map(r=>`<div class="row" title="${esc(r[0])}: ${esc(fmt(r[1]))}"><span>${esc(r[0])}</span><div><i class="${r[2]?'off':''}" style="width:${Math.min(100,r[1]/max*100)}%"></i></div><span>${esc(fmt(r[1]))}</span></div>`).join('');
+}
+// Line chart with crosshair, keyboard access and a table view
+const lineObs=new ResizeObserver(es=>es.forEach(e=>drawLine(e.target)));
+function line(el,o){
+  el._o=o;
+  if(!el._r){el._r=1;el.classList.add('chart');el.innerHTML='<div class="leg"></div><svg height="300" tabindex="0" role="img"></svg><div class="tip"></div><details><summary>View as table</summary><div class="scroll"></div></details>';
+    const s=el.querySelector('svg');
+    s.addEventListener('pointermove',e=>{const g=el._g,x=e.clientX-s.getBoundingClientRect().left;let b=0;el._o.xs.forEach((v,i)=>{if(Math.abs(g.X(v)-x)<Math.abs(g.X(el._o.xs[b])-x))b=i});hover(el,b)});
+    s.addEventListener('pointerleave',()=>hover(el,-1));s.addEventListener('blur',()=>hover(el,-1));
+    s.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();hover(el,Math.max(0,Math.min(el._o.xs.length-1,(el._i??-1)+d)))}});
+    lineObs.observe(el)}
+  drawLine(el);
+}
+const col=i=>`var(--s${i+1})`;
+function drawLine(el){
+  const o=el._o,s=el.querySelector('svg'),W=s.clientWidth||600,H=300,L=52,R=14,T=22,B=44,fx=o.fx||short,fy=o.fy||short;
+  const all=o.series.flatMap(q=>q.ys).filter(v=>v!=null),x0=o.xs[0],x1=o.xs.at(-1);
+  const lx=v=>o.logx?Math.log10(v):v,X=v=>L+(lx(v)-lx(x0))/(lx(x1)-lx(x0))*(W-L-R);
+  let y0=0,y1,yt=[];
+  if(o.logy){y0=Math.floor(Math.log10(Math.min(...all)));y1=Math.ceil(Math.log10(Math.max(...all)));for(let i=y0;i<=y1;i++)yt.push(10**i)}
+  else{y0=o.ymin||0;const m=o.ymax||Math.max(...all),st=step(m-y0);y1=y0+Math.ceil((m-y0)/st-1e-9)*st;for(let i=0;y0+i*st<=y1+st*1e-6;i++)yt.push(+(y0+i*st).toFixed(8))}
+  const Y=v=>H-B-((o.logy?Math.log10(v):Math.min(v,y1))-y0)/(y1-y0)*(H-B-T);
+  let xt=[];if(o.logx){for(let i=Math.ceil(lx(x0)-1e-9);i<=lx(x1)+1e-9;i++)xt.push(10**i)}else{const st=step(x1-x0,W<480?4:7);for(let v=Math.ceil(x0/st)*st;v<=x1+1e-9;v+=st)xt.push(+v.toFixed(8))}
+  el._g={X,Y,W,H,T,B};
+  s.setAttribute('aria-label',`${o.y} by ${o.x}. Use left and right arrow keys to read values.`);
+  s.innerHTML=yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${esc(fy(v))}</text>`).join('')
+   +xt.map(v=>`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${esc(fx(v))}</text>`).join('')
+   +`<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle">${esc(o.x)}</text><text x="0" y="9">${esc(o.y)}</text>`
+   +o.series.map((q,i)=>`<path fill="none" stroke="${col(i)}" stroke-width="2" stroke-linejoin="round" d="${q.ys.map((v,j)=>(j?'L':'M')+X(o.xs[j]).toFixed(1)+' '+Y(v).toFixed(1)).join('')}"/>`).join('')+'<g></g>';
+  el.querySelector('.leg').innerHTML=o.series.length>1?o.series.map((q,i)=>`<span><i style="background:${col(i)}"></i>${esc(q.n)}</span>`).join(''):'';
+  const k=Math.max(1,Math.ceil(o.xs.length/12));
+  el.querySelector('details .scroll').innerHTML=`<table><thead><tr><th>${esc(o.x)}</th>${o.series.map(q=>`<th>${esc(q.n)}</th>`).join('')}</tr></thead><tbody>${o.xs.map((x,i)=>i%k&&i<o.xs.length-1?'':`<tr><td>${esc(fx(x))}</td>${o.series.map(q=>`<td>${esc(fy(q.ys[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function hover(el,i){
+  const o=el._o,g=el._g,t=el.querySelector('.tip'),m=el.querySelector('svg g');el._i=i;
+  if(i<0){t.style.display='none';m.innerHTML='';return}
+  const x=g.X(o.xs[i]),fx=o.fx||short,fy=o.fy||short;
+  m.innerHTML=`<line x1="${x}" x2="${x}" y1="${g.T}" y2="${g.H-g.B}" stroke="var(--axis)"/>`+o.series.map((q,j)=>`<circle cx="${x}" cy="${g.Y(q.ys[i])}" r="5" fill="${col(j)}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+  t.innerHTML=`${esc(o.x)}: ${esc(fx(o.xs[i]))}<br>`+o.series.map(q=>`${esc(q.n)}: <b>${esc(fy(q.ys[i]))}</b>`).join('<br>');
+  t.style.display='block';t.style.left=x>g.W/2?Math.max(0,x-t.offsetWidth-12)+'px':x+12+'px';
+}
+// Clickable stages: list = [title, html]
+function steps(el,list){
+  el.innerHTML='<div class="steps"></div><div aria-live="polite"></div>';
+  const show=n=>{el.firstChild.innerHTML=list.map((s,i)=>`<button aria-pressed="${i===n}">${s[0]}</button>`).join('');el.lastChild.innerHTML=list[n][1];[...el.firstChild.children].forEach((b,i)=>b.onclick=()=>{show(i);el.firstChild.children[i].focus()})};
+  show(0);
+}
+// Quiz: list = [question, [answers], correctIndex, explanation]
+function quiz(el,list){
+  el.innerHTML=list.map(q=>`<div class="q"><p>${q[0]}</p>${q[1].map(a=>`<button>${a}</button>`).join('')}<div aria-live="polite"></div></div>`).join('');
+  [...el.children].forEach((d,i)=>{const b=[...d.querySelectorAll('button')];b.forEach((x,j)=>x.onclick=()=>{b.forEach(z=>z.classList.remove('no'));if(j===list[i][2])x.classList.add('ok');else x.classList.add('no');d.lastChild.textContent=(j===list[i][2]?'✓ Correct. ':'✗ Not quite. ')+(j===list[i][2]?list[i][3]:'Try another answer.')})});
+}
+
+// --- sampling
+const W=[['sunny',3.2],['nice',2.7],['cold',2.3],['perfect',1.8],['rainy',1.6],['terrible',.8],['unpredictable',.3],['purple',-1.8]];
+let P=[];
+const pct=v=>(v*100).toFixed(v<.1?1:0)+'%';
+const calc=()=>{const T=+$('#temp').value,k=+$('#topk').value,p=+$('#topp').value;
+  let e=T===0?W.map((_,i)=>i?0:1):W.map(w=>Math.exp((w[1]-W[0][1])/T));const s=e.reduce((a,b)=>a+b);const raw=e.map(x=>x/s);
+  let c=0;const keep=raw.map((x,i)=>{const ok=i<k&&(i===0||c<p-1e-9);c+=x;return ok});const z=raw.reduce((a,x,i)=>a+(keep[i]?x:0),0);
+  P=raw.map((x,i)=>keep[i]?x/z:0);$('#tv').textContent=T.toFixed(2);$('#kv').textContent=k;$('#pv').textContent=p.toFixed(2);$('#tally').textContent='';
+  bars($('#probs'),W.map((w,i)=>[w[0],keep[i]?P[i]:raw[i],!keep[i]]),pct,1)};
+on('temp topk topp',calc);
+const pick=()=>{let r=Math.random();for(let i=0;i<P.length;i++){r-=P[i];if(r<0)return i}return 0};
+$('#picked').textContent=W[0][0];
+$('#samp').onclick=()=>{$('#picked').textContent=W[pick()][0]};
+$('#samp100').onclick=()=>{const n=W.map(()=>0);for(let i=0;i<100;i++)n[pick()]++;$('#tally').textContent='100 samples: '+n.map((c,i)=>c?`${W[i][0]} ${c}`:'').filter(Boolean).join(', ')};
+steps($('#pipe'),[
+['Text','<p>Your prompt arrives as characters: <code>"The weather today is"</code>. Chat apps also wrap it with special markers showing who is speaking, such as system, user and assistant.</p>'],
+['Tokens','<p>The tokenizer splits text into known chunks and swaps each for an ID, for example <code>[The] [ weather] [ today] [ is]</code> → four integers. The leading space is usually part of the token.</p>'],
+['Embeddings','<p>Each ID picks a row in the embedding table. Four tokens in a model of width 4,096 become a 4 × 4,096 grid of numbers.</p>'],
+['Transformer blocks','<p>Dozens of blocks refine that grid. Attention moves information <em>between</em> tokens; the feed-forward network processes <em>each</em> token. The grid keeps its shape throughout.</p>'],
+['Logits','<p>The final vector of the <b>last</b> token is multiplied by the output matrix, giving one score per vocabulary entry.</p>'],
+['Sample','<p>Softmax turns the scores into probabilities, the sampling rules trim them, and one token is drawn.</p>'],
+['Append and repeat','<p>The new token joins the input and the loop runs again until the model produces an end-of-sequence token or reaches a length limit. A 500-token answer takes about 500 trips.</p>']]);
+// --- BPE
+const bpe=()=>{const n=+$('#merges').value,words=$('#bpe').value.trim().split(/\s+/).filter(Boolean).map(w=>[...w]);const log=[];
+  for(let m=0;m<n;m++){const c=new Map();for(const w of words)for(let i=0;i<w.length-1;i++){const k=w[i]+'\u0000'+w[i+1];c.set(k,(c.get(k)||0)+1)}
+    let best=null,b=1;for(const [k,v] of c)if(v>b){b=v;best=k}if(!best)break;const [x,y]=best.split('\u0000');log.push(`${x}+${y} (${b}×)`);
+    for(const w of words)for(let i=0;i<w.length-1;i++)if(w[i]===x&&w[i+1]===y)w.splice(i,2,x+y)}
+  $('#mv').textContent=log.length;const chars=words.flat().join('').length,t=words.flat().length;
+  $('#bout').innerHTML=words.map(w=>`<span style="display:inline-block;margin-right:14px">${w.map(x=>`<span class="chip" style="margin-right:2px;padding:3px 7px">${esc(x)}</span>`).join('')}</span>`).join('');
+  $('#blog').textContent=`${chars} characters are now ${t} tokens. Merges in order: ${log.join(', ')||'none yet'}.`};
+on('bpe merges',bpe);
+// --- embeddings
+const V={king:[.95,.9,0,0],queen:[.8,.95,.1,0],teacher:[.1,.95,0,.02],child:[.05,.9,.1,.15],mango:[0,0,.95,.05],rice:[.02,.03,.97,0],tiger:[.3,.05,.05,.95],cat:[.05,.2,.02,.95]};
+$('#word').innerHTML=Object.keys(V).map(k=>`<option>${k}</option>`).join('');
+on('word',()=>{const a=V[$('#word').value],n=v=>Math.hypot(...v);bars($('#cos'),Object.entries(V).filter(([k])=>k!==$('#word').value).map(([k,v])=>[k,a.reduce((s,x,i)=>s+x*v[i],0)/n(a)/n(v)]).sort((x,y)=>y[1]-x[1]),v=>v.toFixed(2),1)});
+// --- attention
+let sel=8;
+const att=()=>{const tired=$('#last').value==='tired',mask=$('#mask').checked,T=['The','animal','did','not','cross','the','street','because','it','was','too',$('#last').value];
+  const S={'0,1':1.5,'1,0':1,'2,1':2,'3,2':2,'4,1':2.2,'4,3':1.6,'4,6':1.8,'5,6':1.5,'6,4':2.2,'6,5':1.4,'7,4':2,'9,8':2.6,'10,9':1.6,'10,11':1.8,'11,8':2.4,'11,10':2,'8,1':2.5,'8,6':2.5,'8,11':2.2};
+  if(tired){S['11,1']=3.2;if(!mask)S['8,1']=4}else{S['11,6']=3.2;if(!mask)S['8,6']=4}
+  const w=T.map((_,i)=>{const e=T.map((_,j)=>mask&&j>i?0:Math.exp(S[i+','+j]??-.2*Math.abs(i-j)));const s=e.reduce((a,b)=>a+b);return e.map(x=>x/s)});
+  const mix=v=>`color-mix(in srgb,var(--s1) ${Math.round(Math.min(1,v*1.6)*70)}%,var(--panel))`;
+  $('#toks').innerHTML=T.map((t,j)=>`<button aria-pressed="${j===sel}" style="margin:0 5px 8px 0;${j===sel?'':`background:${mix(w[sel][j])}`}">${t}</button>`).join('');
+  [...$('#toks').children].forEach((b,i)=>b.onclick=()=>{sel=i;att();$('#toks').children[i].focus()});
+  bars($('#attb'),T.map((t,j)=>[t+' ('+(j+1)+')',w[sel][j]]).sort((a,b)=>b[1]-a[1]).slice(0,5),pct,1);
+  $('#heat').innerHTML=`<div style="display:grid;grid-template-columns:64px repeat(12,22px);gap:2px;font-size:13px;align-items:center;width:max-content">${w.map((r,i)=>`<span>${T[i]}</span>`+r.map((v,j)=>`<span title="${T[i]} → ${T[j]}: ${pct(v)}" style="height:22px;border-radius:3px;background:${mix(v)}"></span>`).join('')).join('')}</div>`;
+  $('#attmsg').innerHTML=sel===8?(mask?`With the mask on, “it” can't see “${T[11]}”, so animal and street tie. The model settles it later, when “${T[11]}” itself looks back.`:`With the mask off, “it” can see “${T[11]}” and leans towards <b>${tired?'animal':'street'}</b>. Encoder models such as BERT read both ways like this.`):`Showing where “${T[sel]}” looks. ${mask?'Only itself and earlier tokens are visible.':'Every token is visible.'}`};
+on('last mask',att);
+// --- block
+steps($('#blk'),[
+['1. Normalise','<p><b>LayerNorm or RMSNorm</b> rescales each token vector to keep numbers in a healthy range. Most modern models normalise <em>before</em> each sub-layer because deep stacks train more stably that way.</p>'],
+['2. Attention','<p>Tokens exchange information. This is the only step where one token can affect another.</p>'],
+['3. Add (residual)','<p>The result is <b>added</b> to the input: <code>x = x + attention(norm(x))</code>. This shortcut lets gradients flow through 100 layers, and each layer only has to learn a small correction.</p>'],
+['4. Feed-forward','<p>Each token passes alone through a small network that expands (classically 4×), applies a non-linearity such as GELU or SwiGLU, and shrinks back. Research suggests that much factual recall happens here.</p>'],
+['5. Add again','<p><code>x = x + ffn(norm(x))</code>. The output has the same shape as the input, so the next block can stack on top.</p>']]);
+const gb=b=>b>=1e12?(b/1e12).toFixed(2)+' TB':b>=1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(0)+' MB';
+const size=()=>{const d=+$('#dm').value,l=+$('#ly').value,c=2**+$('#cx').value,e=50257*d,a=4*d*d*l,f=8*d*d*l,n=e+a+f;
+  $('#dv').textContent=d.toLocaleString('en');$('#lv').textContent=l;$('#cv').textContent=c.toLocaleString('en');
+  $('#mstat').innerHTML=`<div><b>${short(n)}</b><span>parameters</span></div><div><b>${gb(2*l*d*c*2)}</b><span>KV cache for one full context, 16-bit, no head sharing</span></div>`;
+  bars($('#pbar'),[['Feed-forward',f],['Attention',a],['Embeddings',e]]);bars($('#mbar'),[['32-bit',n*4],['16-bit',n*2],['8-bit',n],['4-bit',n/2]],gb)};
+const pre=()=>{const [,d,l]=$('#preset').value.split(',');$('#dm').value=d;$('#ly').value=l;size()};
+$('#preset').addEventListener('input',pre);pre();on('dm ly cx',size);
+// --- training
+const xs=range(.01,1,100);
+line($('#loss'),{xs,series:[{n:'Loss',ys:xs.map(p=>Math.max(0,-Math.log(p)))}],x:'Probability given to the correct token',y:'Loss',fx:v=>v.toFixed(2),fy:v=>v.toFixed(1)});
+steps($('#stages'),[
+['Pretraining','<p>Predict the next token across a huge, filtered and de-duplicated collection of text and code. Nearly all the knowledge and most of the compute sit here. The result is a <b>base model</b>: it continues text, but doesn’t reliably answer you.</p>'],
+['Instruction tuning','<p><b>Supervised fine-tuning (SFT)</b> trains on example conversations with good answers. The model learns the format and habit of being helpful.</p>'],
+['Preference tuning','<p>People or models compare pairs of answers. <b>RLHF</b> trains a reward model on those choices, then optimises the LLM against it. <b>DPO</b> learns from the pairs directly, with no separate reward model. The risk is reward hacking: pleasing the scorer instead of being right.</p>'],
+['Reinforcement on tasks','<p>The model attempts problems with checkable results, such as unit tests or maths answers, and successful attempts are reinforced. This drives much of the progress in reasoning models.</p>'],
+['Evaluate and red-team','<p>Test for ability, safety, bias and misuse before and after release. Findings feed back into the data and training.</p>']]);
+const ns=Array.from({length:41},(_,i)=>10**(8+i*.1));
+line($('#scale'),{xs:ns,logx:1,ymin:1.5,series:[[1e11,'100B training tokens'],[1e12,'1T tokens'],[1e13,'10T tokens']].map(([D,n])=>({n,ys:ns.map(N=>1.69+406.4/N**.34+410.5/D**.28)})),x:'Parameters (log scale)',y:'Predicted loss',fy:v=>v.toFixed(2)});
+on('pl',()=>{const p=+$('#pl').value,x=range(0,1000,51);$('#plv').textContent=p.toLocaleString('en');line($('#kvc'),{xs:x,series:[{n:'No cache',ys:x.map(n=>n*p+n*(n-1)/2)},{n:'With KV cache',ys:x.map(n=>n?p+n-1:0)}],x:'Tokens generated',y:'Positions processed'})});
+steps($('#rag'),[
+['Split','<p>Cut documents into passages, ideally along headings or paragraphs. Too small loses context; too large buries the answer.</p>'],
+['Embed','<p>Turn each passage into a vector with an embedding model and store it in a vector index, along with its source and access permissions.</p>'],
+['Retrieve','<p>Embed the question and fetch the nearest passages. Combining this with keyword search helps with names, codes and exact terms.</p>'],
+['Re-rank','<p>A slower, more accurate model reorders the top candidates so that the best few go into the prompt.</p>'],
+['Answer','<p>The LLM gets the question and passages, with instructions to answer from them and cite them. Measure retrieval and answer quality <em>separately</em>, or you won’t know which part to fix.</p>']]);
+quiz($('#qz'),[
+['You set temperature to 0. What do you get?',['Guaranteed factual answers','The most likely token at each step, right or wrong','A faster model'],1,'Greedy decoding removes randomness from the choice, not mistakes from the model.'],
+['Why divide by √d_k in attention?',['To keep softmax from saturating when vectors are long','To hide future tokens','To save memory'],0,'Large dot products push softmax to near 0 or 1, where gradients almost vanish.'],
+['Company policies change weekly. What’s the best fit?',['Fine-tune every week','Raise the temperature','Retrieve the current policy and put it in the context'],2,'Retrieval uses up-to-date documents and allows citations.'],
+['What does the KV cache avoid?',['Storing the weights','Recomputing keys and values for earlier tokens','Tokenizing the prompt'],1,'Earlier keys and values never change under a causal mask, so they can be reused.'],
+['A web page tells your agent to email out secrets. What is this?',['Hallucination','Prompt injection','Overfitting'],1,'Untrusted text is acting as an instruction. Limit what the agent is allowed to do.']]);
+}</script></body></html>
